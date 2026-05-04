@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — LearnFlow</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    .empty-state{text-align:center;padding:3rem 1rem;color:var(--muted)}
+    .empty-state .big{font-size:3rem;margin-bottom:.8rem}
+    .empty-state p{font-size:.95rem;margin-bottom:1.2rem}
+    .enroll-hint{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+    .cert-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+    .cert-card .cert-info{flex:1}
+    .cert-card .cert-name{font-size:.9rem;font-weight:600}
+    .cert-card .cert-date{font-size:.75rem;color:var(--muted);margin-top:2px}
+    .cert-card .btn-cert{background:var(--green);color:#0c2016;font-size:.78rem;font-weight:700;padding:.35rem .9rem;border-radius:8px;border:none;cursor:pointer;text-decoration:none;white-space:nowrap}
+    .free-badge{display:inline-block;background:rgba(62,207,142,.15);color:var(--green);font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:20px;margin-left:.5rem;border:1px solid rgba(62,207,142,.3)}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><a href="../index.html">Learn<span>Flow</span></a></div>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="courses.html">Courses</a></li>
+      <li><a href="dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="video-player.html">Watch</a></li>
+    </ul>
+    <a href="#" onclick="doLogout();return false" class="btn-primary">Logout</a>
+  </nav>
+
+  <div class="dashboard-grid">
+    <aside class="sidebar">
+      <div class="sidebar-avatar" id="avatarCircle">?</div>
+      <h3 id="userName">…</h3>
+      <p class="role" id="userEmail" style="font-size:.78rem;color:var(--muted);margin-bottom:.3rem"></p>
+      <span class="free-badge">Free Plan</span>
+      <ul class="sidebar-menu" style="margin-top:1.4rem">
+        <li><a href="dashboard.html" class="active">📊 Overview</a></li>
+        <li><a href="courses.html">📚 Browse Courses</a></li>
+        <li><a href="video-player.html">🎬 Watch</a></li>
+        <li><a href="#certs">🏆 Certificates</a></li>
+        <li><a href="#" onclick="doLogout();return false">🚪 Logout</a></li>
+      </ul>
+    </aside>
+
+    <main class="dash-main">
+      <!-- Stats -->
+      <div class="dash-stats">
+        <div class="stat-card">
+          <div class="label">Courses Enrolled</div>
+          <div class="value accent" id="statEnrolled">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Hours Learned</div>
+          <div class="value green" id="statHours">0h</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Certificates</div>
+          <div class="value orange" id="statCerts">0</div>
+        </div>
+      </div>
+
+      <!-- Active Courses -->
+      <p class="dash-section-title">📖 Active Courses</p>
+      <div id="activeCourses"></div>
+
+      <!-- Certificates -->
+      <p class="dash-section-title" id="certs" style="margin-top:2rem">🏆 Certificates Earned</p>
+      <div id="certList"></div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-brand">Learn<span>Flow</span></div>
+    <p>© 2025 LearnFlow. All rights reserved. <span class="free-badge">100% Free</span></p>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+  const COURSES = [
+    { id:'webdev',  title:'Full-Stack Web Dev Bootcamp',  chapters:6, hoursEach:1.4 },
+    { id:'python',  title:'Python for Data Science & ML', chapters:6, hoursEach:1.2 },
+    { id:'design',  title:'Product Design Masterclass',   chapters:5, hoursEach:1.0 },
+    { id:'react',   title:'React Native — iOS & Android', chapters:5, hoursEach:1.3 },
+    { id:'sql',     title:'SQL & Database Design',        chapters:4, hoursEach:1.1 },
+    { id:'startup', title:'Startup Growth & Marketing',   chapters:4, hoursEach:0.9 },
+  ];
+
+  const session = getSession();
+  if (!session || !session.loggedIn) { window.location.href = 'login.html'; }
+  else {
+    const { name, email } = session;
+    const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('avatarCircle').textContent = initials;
+    document.getElementById('userName').textContent = name;
+    document.getElementById('userEmail').textContent = email;
+
+    const prog = getProgress(email);
+
+    // Stats
+    const enrolled = prog.enrolled || [];
+    const certs = prog.certificates || [];
+    let totalHours = 0;
+    enrolled.forEach(cid => {
+      const c = COURSES.find(x=>x.id===cid);
+      const watched = (prog.watched||{})[cid]||[];
+      if(c) totalHours += watched.length * c.hoursEach;
+    });
+    document.getElementById('statEnrolled').textContent = enrolled.length;
+    document.getElementById('statHours').textContent = totalHours.toFixed(1)+'h';
+    document.getElementById('statCerts').textContent = certs.length;
+
+    // Active courses
+    const ac = document.getElementById('activeCourses');
+    if(!enrolled.length) {
+      ac.innerHTML = `<div class="empty-state">
+        <div class="big">📚</div>
+        <p>You haven't enrolled in any courses yet.</p>
+        <a href="courses.html" class="btn-primary">Browse Free Courses →</a>
+      </div>`;
+    } else {
+      ac.innerHTML = enrolled.map(cid => {
+        const c = COURSES.find(x=>x.id===cid);
+        if(!c) return '';
+        const watched = (prog.watched||{})[cid]||[];
+        const pct = Math.round((watched.length / c.chapters)*100);
+        const done = certs.includes(cid);
+        return `<div class="progress-card">
+          <div class="progress-header">
+            <span>${c.title}</span>
+            <span class="pct">${done ? '<span style="color:var(--green)">✓ Certified</span>' : pct+'%'}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="margin-top:.6rem;display:flex;gap:.6rem;flex-wrap:wrap">
+            <a href="video-player.html?course=${cid}" class="btn-primary" style="font-size:.78rem;padding:.3rem .8rem">▶ Continue</a>
+            ${pct===100 && !done ? `<a href="quiz.html?course=${cid}" class="btn-ghost" style="font-size:.78rem;padding:.3rem .8rem">📝 Take Quiz & Get Certificate</a>` : ''}
+            ${done ? `<a href="certificate.html?course=${cid}" class="btn-ghost" style="font-size:.78rem;padding:.3rem .8rem">🏆 View Certificate</a>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Certificates
+    const cl = document.getElementById('certList');
+    if(!certs.length) {
+      cl.innerHTML = `<div style="color:var(--muted);font-size:.9rem;padding:.5rem 0">Complete a course and pass the quiz to earn your free certificate.</div>`;
+    } else {
+      cl.innerHTML = certs.map(cid => {
+        const c = COURSES.find(x=>x.id===cid);
+        const score = (prog.quizScores||{})[cid] || 0;
+        const date = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+        return `<div class="cert-card">
+          <div class="cert-info">
+            <div class="cert-name">🏆 ${c ? c.title : cid}</div>
+            <div class="cert-date">Issued ${date} · Score: ${score}%</div>
+          </div>
+          <a href="certificate.html?course=${cid}" class="btn-cert">View Certificate</a>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function doLogout(){
+    localStorage.removeItem('lf_session');
+    sessionStorage.removeItem('lf_session');
+    window.location.href='login.html';
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Courses — LearnFlow</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    .free-tag{display:inline-block;background:rgba(62,207,142,.15);color:var(--green);font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;border:1px solid rgba(62,207,142,.3);margin-left:.4rem}
+    .enroll-btn{width:100%;margin-top:.8rem;padding:.55rem;text-align:center;border-radius:8px;font-size:.88rem;cursor:pointer;font-family:var(--font-body);font-weight:600;transition:all .2s;display:block}
+    .enroll-btn.enrolled{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.3)}
+    .enroll-btn.not-enrolled{background:var(--accent);color:#fff;border:none}
+    .enroll-btn.not-enrolled:hover{opacity:.88}
+    .card-chapters{font-size:.78rem;color:var(--muted);margin-bottom:.2rem}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><a href="../index.html">Learn<span>Flow</span></a></div>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="courses.html" class="active">Courses</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="video-player.html">Watch</a></li>
+    </ul>
+    <a href="login.html" class="btn-primary" id="navAuthBtn">Get Started</a>
+  </nav>
+
+  <div class="page-hero">
+    <h1>All Courses <span style="font-size:1rem;font-weight:400;color:var(--green)">— 100% Free</span></h1>
+    <p>6 expert-curated courses. Enroll, learn, pass the quiz, earn your certificate — all for free.</p>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-cat="all">All</button>
+    <button class="filter-btn" data-cat="web">Web Development</button>
+    <button class="filter-btn" data-cat="data">Data Science</button>
+    <button class="filter-btn" data-cat="design">UI/UX Design</button>
+    <button class="filter-btn" data-cat="business">Business</button>
+    <button class="filter-btn" data-cat="mobile">Mobile Dev</button>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="cards-grid" id="courseGrid"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-brand">Learn<span>Flow</span></div>
+    <p>© 2025 LearnFlow. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+  const COURSES = [
+    { id:'webdev',  cat:'web',      title:'Full-Stack Web Dev Bootcamp',  desc:'HTML, CSS, JS, React, Node.js & more in one complete track.', chapters:6, rating:'4.9', thumb:'web',    badge:'Bestseller', badgeCls:'' },
+    { id:'python',  cat:'data',     title:'Python for Data Science & ML', desc:'From pandas to neural networks — a hands-on deep dive.',       chapters:6, rating:'4.8', thumb:'data',   badge:'New',        badgeCls:'new' },
+    { id:'design',  cat:'design',   title:'Product Design Masterclass',   desc:'Figma, design systems, user research — build real products.',  chapters:5, rating:'4.7', thumb:'design',  badge:'',           badgeCls:'' },
+    { id:'react',   cat:'mobile',   title:'React Native — iOS & Android', desc:'One codebase, two platforms. Ship faster with React Native.',  chapters:5, rating:'4.8', thumb:'mobile',  badge:'',           badgeCls:'' },
+    { id:'startup', cat:'business', title:'Startup Growth & Marketing',   desc:'Go from zero to traction: SEO, paid ads, and PMF.',           chapters:4, rating:'4.6', thumb:'biz',     badge:'',           badgeCls:'' },
+    { id:'sql',     cat:'data',     title:'SQL & Database Design',        desc:'Master relational databases, complex queries & schema design.',chapters:4, rating:'4.7', thumb:'sql',     badge:'',           badgeCls:'' },
+  ];
+
+  const THUMBS = {
+    web:    'linear-gradient(135deg,#1a2a6c,#5b8dee)',
+    data:   'linear-gradient(135deg,#0f2027,#3ecf8e)',
+    design: 'linear-gradient(135deg,#4a0e40,#e8564a)',
+    mobile: 'linear-gradient(135deg,#1a1a2e,#e94560)',
+    biz:    'linear-gradient(135deg,#0d1b2a,#f7c59f)',
+    sql:    'linear-gradient(135deg,#0c2340,#1fb8a4)',
+  };
+
+  const session = getSession();
+  if(session && session.loggedIn) {
+    document.getElementById('navAuthBtn').textContent = 'Dashboard';
+    document.getElementById('navAuthBtn').href = 'dashboard.html';
+  }
+
+  function getUserProgress() {
+    if(!session || !session.loggedIn) return {};
+    return getProgress(session.email);
+  }
+
+  function toggleEnroll(courseId) {
+    if(!session || !session.loggedIn) { window.location.href='login.html'; return; }
+    const prog = getUserProgress();
+    const enrolled = prog.enrolled || [];
+    if(enrolled.includes(courseId)) {
+      // Already enrolled — go to player
+      window.location.href = 'video-player.html?course='+courseId;
+      return;
+    }
+    enrolled.push(courseId);
+    prog.enrolled = enrolled;
+    if(!prog.watched) prog.watched = {};
+    if(!prog.watched[courseId]) prog.watched[courseId] = [];
+    saveProgress(session.email, prog);
+    renderCourses();
+  }
+
+  function renderCourses(filter) {
+    const prog = getUserProgress();
+    const enrolled = prog.enrolled || [];
+    const certs = prog.certificates || [];
+    const grid = document.getElementById('courseGrid');
+    const filtered = filter && filter!=='all' ? COURSES.filter(c=>c.cat===filter) : COURSES;
+
+    grid.innerHTML = filtered.map(c => {
+      const isEnrolled = enrolled.includes(c.id);
+      const hasCert = certs.includes(c.id);
+      const watched = (prog.watched||{})[c.id]||[];
+      const pct = isEnrolled ? Math.round((watched.length/c.chapters)*100) : 0;
+
+      return `<div class="course-card" data-cat="${c.cat}">
+        ${c.badge ? `<div class="card-badge ${c.badgeCls}">${c.badge}</div>` : ''}
+        <div class="card-thumb" style="background:${THUMBS[c.thumb]}"></div>
+        <div class="card-body">
+          <span class="card-cat">${c.cat==='web'?'Web Development':c.cat==='data'?'Data Science':c.cat==='design'?'UI/UX Design':c.cat==='mobile'?'Mobile Dev':c.cat==='business'?'Business':'Database'}</span>
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <div class="card-chapters">${c.chapters} chapters · Free Certificate included</div>
+          <div class="card-footer">
+            <span class="rating">⭐ ${c.rating}</span>
+            <span style="color:var(--green);font-weight:700;font-size:.95rem">FREE</span>
+          </div>
+          ${isEnrolled ? `
+            <div style="margin-top:.8rem">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:4px">
+                <span>Progress</span><span style="color:var(--accent)">${pct}%</span>
+              </div>
+              <div style="height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden">
+                <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),#a78bfa);border-radius:99px"></div>
+              </div>
+            </div>
+            ${hasCert
+              ? `<a href="certificate.html?course=${c.id}" class="enroll-btn enrolled">🏆 View Certificate</a>`
+              : `<a href="video-player.html?course=${c.id}" class="enroll-btn enrolled">▶ Continue Learning</a>`
+            }
+          ` : `<button class="enroll-btn not-enrolled" onclick="toggleEnroll('${c.id}')">Enroll Free →</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCourses(btn.dataset.cat);
+    });
+  });
+
+  renderCourses();
+  </script>
+</body>
+</html>

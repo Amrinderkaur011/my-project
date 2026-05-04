@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LearnFlow — Free E-Learning Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    .free-banner{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.25);color:var(--green);text-align:center;padding:.5rem;font-size:.82rem;font-weight:600;letter-spacing:.3px}
+  </style>
+</head>
+<body>
+
+  <div class="free-banner">🎉 LearnFlow is 100% Free — Enroll, Learn & Earn Certificates at No Cost</div>
+
+  <nav class="navbar">
+    <div class="nav-brand">Learn<span>Flow</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="pages/courses.html">Courses</a></li>
+      <li><a href="pages/dashboard.html">Dashboard</a></li>
+      <li><a href="pages/video-player.html">Watch</a></li>
+      <li><a href="pages/login.html" id="navLogin">Login</a></li>
+    </ul>
+    <a href="pages/login.html" class="btn-primary" id="navCta">Get Started Free</a>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-tag">🚀 100% Free — No credit card required</div>
+    <h1>Learn Without<br/><span class="highlight">Limits.</span></h1>
+    <p class="hero-sub">Expert-led courses, real projects, and free certificates. Sign up and start learning today — completely free, forever.</p>
+    <div class="hero-cta">
+      <a href="pages/login.html" class="btn-primary large">Start Learning Free →</a>
+      <a href="pages/courses.html" class="btn-ghost large">Browse Courses</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span>12K+</span> Students</div>
+      <div class="stat"><span>6</span> Courses</div>
+      <div class="stat"><span>FREE</span> Certificates</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Featured Courses</h2>
+      <a href="pages/courses.html" class="view-all">View All →</a>
+    </div>
+    <div class="cards-grid">
+      <div class="course-card">
+        <div class="card-badge">Bestseller</div>
+        <div class="card-thumb web"></div>
+        <div class="card-body">
+          <span class="card-cat">Web Development</span>
+          <h3>Full-Stack Web Dev Bootcamp</h3>
+          <p>HTML, CSS, JS, React, Node.js & more in one complete track.</p>
+          <div class="card-footer"><span class="rating">⭐ 4.9</span><span style="color:var(--green);font-weight:700">FREE</span></div>
+          <a href="pages/courses.html" class="btn-primary" style="display:block;text-align:center;margin-top:.8rem;font-size:.88rem">Enroll Free →</a>
+        </div>
+      </div>
+      <div class="course-card">
+        <div class="card-badge new">New</div>
+        <div class="card-thumb data"></div>
+        <div class="card-body">
+          <span class="card-cat">Data Science</span>
+          <h3>Python for Data Science & ML</h3>
+          <p>From pandas to neural networks — a hands-on deep dive.</p>
+          <div class="card-footer"><span class="rating">⭐ 4.8</span><span style="color:var(--green);font-weight:700">FREE</span></div>
+          <a href="pages/courses.html" class="btn-primary" style="display:block;text-align:center;margin-top:.8rem;font-size:.88rem">Enroll Free →</a>
+        </div>
+      </div>
+      <div class="course-card">
+        <div class="card-thumb design"></div>
+        <div class="card-body">
+          <span class="card-cat">UI/UX Design</span>
+          <h3>Product Design Masterclass</h3>
+          <p>Figma, design systems, user research — build real products.</p>
+          <div class="card-footer"><span class="rating">⭐ 4.7</span><span style="color:var(--green);font-weight:700">FREE</span></div>
+          <a href="pages/courses.html" class="btn-primary" style="display:block;text-align:center;margin-top:.8rem;font-size:.88rem">Enroll Free →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section how">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><h4>Sign Up Free</h4><p>Create your account in seconds — no credit card, no payment, ever.</p></div>
+      <div class="step"><div class="step-num">02</div><h4>Learn at Your Pace</h4><p>Watch YouTube-powered video lessons chapter by chapter, on any device.</p></div>
+      <div class="step"><div class="step-num">03</div><h4>Pass the Quiz</h4><p>Complete the 10-question MCQ quiz at the end of each course (60% to pass).</p></div>
+      <div class="step"><div class="step-num">04</div><h4>Earn Certificate</h4><p>Download your free certificate instantly — print or share it anywhere.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-brand">Learn<span>Flow</span></div>
+    <p>© 2025 LearnFlow. All rights reserved. — 100% Free, Always.</p>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    const s=getSession();
+    if(s&&s.loggedIn){
+      document.getElementById('navLogin').textContent='Dashboard';
+      document.getElementById('navLogin').href='pages/dashboard.html';
+      document.getElementById('navCta').textContent='My Dashboard';
+      document.getElementById('navCta').href='pages/dashboard.html';
+    }
+  </script>
+</body>
+</html>

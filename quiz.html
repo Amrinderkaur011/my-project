@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz — LearnFlow</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    .quiz-wrap{max-width:700px;margin:0 auto;padding:2.5rem 6%}
+    .quiz-header{text-align:center;margin-bottom:2rem}
+    .quiz-header h1{font-family:var(--font-head);font-size:2rem;font-weight:800;margin-bottom:.4rem}
+    .quiz-header p{color:var(--muted);font-size:.95rem}
+    .progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;font-size:.85rem;color:var(--muted)}
+    .quiz-progress-bar{height:5px;background:rgba(255,255,255,.08);border-radius:99px;margin-bottom:2rem;overflow:hidden}
+    .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#a78bfa);border-radius:99px;transition:width .3s}
+    .q-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:2rem}
+    .q-num{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.6rem}
+    .q-text{font-family:var(--font-head);font-size:1.15rem;font-weight:700;margin-bottom:1.5rem;line-height:1.4}
+    .options{display:flex;flex-direction:column;gap:.7rem}
+    .opt-btn{padding:.85rem 1.1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:.92rem;cursor:pointer;text-align:left;transition:all .2s}
+    .opt-btn:hover:not(:disabled){background:rgba(91,141,238,.1);border-color:var(--accent)}
+    .opt-btn.correct{background:rgba(62,207,142,.15);border-color:var(--green);color:var(--green)}
+    .opt-btn.wrong{background:rgba(232,86,74,.12);border-color:#e8564a;color:#e8564a}
+    .opt-btn.show-correct{background:rgba(62,207,142,.1);border-color:rgba(62,207,142,.4)}
+    .explanation{margin-top:1rem;padding:.8rem 1rem;background:rgba(255,255,255,.04);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:.85rem;color:var(--muted);display:none}
+    .nav-row{display:flex;justify-content:flex-end;margin-top:1.5rem}
+    .result-screen{text-align:center;padding:2rem 0;display:none}
+    .result-score{font-family:var(--font-head);font-size:4rem;font-weight:800;margin:1rem 0}
+    .result-msg{font-size:1.05rem;color:var(--muted);margin-bottom:2rem}
+    .result-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .score-ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:var(--font-head);font-size:2rem;font-weight:800;border:4px solid}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><a href="../index.html">Learn<span>Flow</span></a></div>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="courses.html">Courses</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+    </ul>
+    <a href="dashboard.html" class="btn-primary">Dashboard</a>
+  </nav>
+
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <h1 id="quizTitle">Final Quiz</h1>
+      <p id="quizSub">Answer 10 questions to earn your free certificate.</p>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quizSection">
+      <div class="progress-info">
+        <span id="qLabel">Question 1 of 10</span>
+        <span id="qScore">Score: 0</span>
+      </div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qBar" style="width:10%"></div></div>
+      <div class="q-card">
+        <div class="q-num" id="qNum">Question 1</div>
+        <div class="q-text" id="qText"></div>
+        <div class="options" id="optList"></div>
+        <div class="explanation" id="explanation"></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-screen" id="resultScreen">
+      <div class="score-ring" id="scoreRing">
+        <span id="scoreNum"></span>
+      </div>
+      <h2 id="resultTitle" style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;margin-bottom:.5rem"></h2>
+      <p class="result-msg" id="resultMsg"></p>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script>
+  const QUIZZES = {
+    webdev: {
+      name:'Full-Stack Web Dev Bootcamp',
+      questions:[
+        {q:'What does HTML stand for?', opts:['Hyper Text Markup Language','High Tech Modern Language','Hyperlink Text Mode Language','None of the above'], ans:0, exp:'HTML stands for Hyper Text Markup Language — the standard language for building web pages.'},
+        {q:'Which CSS property controls text size?', opts:['font-weight','text-size','font-size','letter-spacing'], ans:2, exp:'font-size sets the size of the text.'},
+        {q:'Which keyword declares a variable in modern JavaScript?', opts:['var','let / const','dim','define'], ans:1, exp:'let and const are the modern ES6 ways to declare variables.'},
+        {q:'What does the DOM stand for?', opts:['Document Object Model','Data Output Mode','Design Object Method','Document Oriented Markup'], ans:0, exp:'DOM = Document Object Model — a tree representation of the HTML page.'},
+        {q:'Which React hook manages state?', opts:['useEffect','useRef','useState','useContext'], ans:2, exp:'useState is the primary hook for managing local component state.'},
+        {q:'What does CSS Flexbox\'s justify-content do?', opts:['Aligns items on cross axis','Aligns items on main axis','Sets item size','Controls wrapping'], ans:1, exp:'justify-content aligns flex children along the main axis.'},
+        {q:'Which HTTP method is used to CREATE a resource in REST?', opts:['GET','DELETE','PUT','POST'], ans:3, exp:'POST is used to create new resources in a REST API.'},
+        {q:'What is Node.js?', opts:['A browser plugin','A CSS framework','A JavaScript runtime outside the browser','A database'], ans:2, exp:'Node.js allows JavaScript to run server-side, outside of the browser.'},
+        {q:'Which tag creates a hyperlink in HTML?', opts:['<link>','<a>','<href>','<nav>'], ans:1, exp:'The <a> (anchor) tag creates clickable hyperlinks.'},
+        {q:'What does npm stand for?', opts:['Node Package Manager','New Programming Mode','Node Process Method','None'], ans:0, exp:'npm = Node Package Manager — used to install JavaScript packages.'},
+      ]
+    },
+    python: {
+      name:'Python for Data Science & ML',
+      questions:[
+        {q:'Which library is used for data manipulation in Python?', opts:['NumPy','Pandas','Matplotlib','Scikit-learn'], ans:1, exp:'Pandas provides DataFrames — the primary data structure for data analysis.'},
+        {q:'What does df.head() do?', opts:['Returns last 5 rows','Returns first 5 rows','Deletes first row','Sorts the dataframe'], ans:1, exp:'df.head() shows the first 5 rows of a DataFrame.'},
+        {q:'Which function trains a model in Scikit-learn?', opts:['.predict()','train()','fit()','run()'], ans:2, exp:'The .fit() method trains a Scikit-learn model on data.'},
+        {q:'What is a numpy array?', opts:['A Python list','An efficient multi-dimensional array','A dictionary','A file reader'], ans:1, exp:'NumPy arrays are efficient containers for numerical multi-dimensional data.'},
+        {q:'What does ML stand for?', opts:['Multi Learning','Machine Logging','Machine Learning','Model Library'], ans:2, exp:'ML = Machine Learning — algorithms that learn patterns from data.'},
+        {q:'Which plot shows data distribution?', opts:['Line chart','Bar chart','Histogram','Pie chart'], ans:2, exp:'A histogram shows the frequency distribution of continuous data.'},
+        {q:'What is overfitting?', opts:['Model is too simple','Model performs great on training but poor on test data','Model has no parameters','Model underfits the data'], ans:1, exp:'Overfitting means the model memorized training data but generalizes poorly.'},
+        {q:'Which algorithm is used for classification?', opts:['Linear Regression','K-Means','Logistic Regression','PCA'], ans:2, exp:'Logistic Regression is a classic classification algorithm.'},
+        {q:'What is a neural network?', opts:['A computer network','A model inspired by brain neurons','A database structure','A sorting algorithm'], ans:1, exp:'Neural networks are models inspired by biological brain neurons.'},
+        {q:'What does train_test_split do?', opts:['Trains the model','Splits data into training and testing sets','Normalizes data','Removes outliers'], ans:1, exp:'train_test_split divides data so you can evaluate model performance fairly.'},
+      ]
+    },
+    design: {
+      name:'Product Design Masterclass',
+      questions:[
+        {q:'What is a wireframe?', opts:['A finished design','A low-fidelity layout sketch','A brand style guide','A CSS framework'], ans:1, exp:'Wireframes are simple, low-fidelity layouts showing structure without detail.'},
+        {q:'What does UX stand for?', opts:['User Experience','Universal Extension','Unique Expression','User Exchange'], ans:0, exp:'UX = User Experience — how a user feels when interacting with a product.'},
+        {q:'Which tool is most popular for UI design?', opts:['Photoshop','Sketch','Figma','Canva'], ans:2, exp:'Figma is the industry-leading UI/UX design and prototyping tool.'},
+        {q:'What is a design system?', opts:['A CSS reset','A reusable set of components and guidelines','A wireframe kit','A color picker'], ans:1, exp:'A design system is a collection of reusable components, patterns, and guidelines.'},
+        {q:'What does user research help with?', opts:['Writing code','Understanding user needs and pain points','Creating animations','Setting up hosting'], ans:1, exp:'User research helps identify what users actually need before building.'},
+        {q:'What is a prototype?', opts:['Final product','An interactive simulation of a design','A color palette','A font system'], ans:1, exp:'A prototype is an interactive, clickable model of a design used for testing.'},
+        {q:'What is contrast in design?', opts:['The size of elements','The difference between elements to create visual interest','The number of colors','The spacing between letters'], ans:1, exp:'Contrast uses differences in color, size, or shape to create visual hierarchy.'},
+        {q:'What is a persona in UX?', opts:['A real user','A fictional user profile representing a target audience','A product roadmap','A type of wireframe'], ans:1, exp:'A persona is a fictional character representing a key user segment.'},
+        {q:'What is the 60-30-10 rule?', opts:['Rule for font sizes','A color proportion guideline','A grid system','Page loading speed standard'], ans:1, exp:'60-30-10 is a color rule: 60% dominant, 30% secondary, 10% accent color.'},
+        {q:'What does accessibility mean in design?', opts:['Making products look beautiful','Ensuring products can be used by people with disabilities','Making products fast','Adding animations'], ans:1, exp:'Accessibility ensures everyone, including people with disabilities, can use your product.'},
+      ]
+    },
+    react: {
+      name:'React Native — iOS & Android',
+      questions:[
+        {q:'What is React Native?', opts:['A CSS framework','A framework for building native mobile apps with JavaScript','A database ORM','A web browser'], ans:1, exp:'React Native lets you build iOS and Android apps using JavaScript and React.'},
+        {q:'Which component replaces <div> in React Native?', opts:['<Section>','<Container>','<View>','<Box>'], ans:2, exp:'<View> is the fundamental building block in React Native, equivalent to <div>.'},
+        {q:'Which hook is used for navigation?', opts:['useNavigation','useRouter','useNavigate','useHistory'], ans:0, exp:'useNavigation() from React Navigation gives access to navigation functions.'},
+        {q:'What does StyleSheet.create do?', opts:['Creates CSS files','Optimizes styles for performance in React Native','Adds animations','Imports fonts'], ans:1, exp:'StyleSheet.create optimizes style objects for better performance.'},
+        {q:'Which library handles navigation?', opts:['React Router','React Navigation','Navigator.js','Stack.js'], ans:1, exp:'React Navigation is the standard navigation library for React Native.'},
+        {q:'What is Redux used for?', opts:['Styling components','Managing global application state','Fetching APIs','Building animations'], ans:1, exp:'Redux is a state management library for managing global app state.'},
+        {q:'Which method fetches data from an API?', opts:['getData()','request()','fetch()','axios.get only'], ans:2, exp:'The fetch() API (or axios) is used to make HTTP requests.'},
+        {q:'What is AsyncStorage?', opts:['A cloud database','Local key-value storage for React Native apps','A state manager','A navigation library'], ans:1, exp:'AsyncStorage provides persistent local storage in React Native apps.'},
+        {q:'What platform does React Native compile to?', opts:['Only web','Only iOS','Native iOS and Android code','Only Android'], ans:2, exp:'React Native compiles to native iOS and Android code — not web views.'},
+        {q:'Which command runs a React Native app on Android?', opts:['npm start android','npx react-native run-android','yarn android-start','react run'], ans:1, exp:'npx react-native run-android builds and runs the app on an Android device/emulator.'},
+      ]
+    },
+    sql: {
+      name:'SQL & Database Design',
+      questions:[
+        {q:'What does SQL stand for?', opts:['Structured Query Language','System Quality Language','Simple Queue Logic','Structured Queue Library'], ans:0, exp:'SQL = Structured Query Language — used to manage relational databases.'},
+        {q:'Which statement retrieves data from a table?', opts:['INSERT','UPDATE','SELECT','DELETE'], ans:2, exp:'SELECT retrieves records from one or more database tables.'},
+        {q:'What does a PRIMARY KEY do?', opts:['Links two tables','Uniquely identifies each row','Stores passwords','Sets default values'], ans:1, exp:'A PRIMARY KEY uniquely identifies each record in a database table.'},
+        {q:'Which JOIN returns all rows from the left table?', opts:['INNER JOIN','RIGHT JOIN','LEFT JOIN','FULL JOIN'], ans:2, exp:'LEFT JOIN returns all rows from the left table, and matching rows from the right.'},
+        {q:'What does GROUP BY do?', opts:['Sorts data','Groups rows sharing a value for aggregate functions','Filters rows','Joins tables'], ans:1, exp:'GROUP BY groups rows with the same value so aggregate functions can be applied.'},
+        {q:'Which aggregate function counts rows?', opts:['SUM()','AVG()','COUNT()','MAX()'], ans:2, exp:'COUNT() returns the number of rows matching a condition.'},
+        {q:'What is normalization?', opts:['Making queries faster','Organizing a database to reduce redundancy','Adding indexes','Backing up data'], ans:1, exp:'Normalization organizes a database to eliminate data redundancy and anomalies.'},
+        {q:'What is a FOREIGN KEY?', opts:['A key used for encryption','A column that references a primary key in another table','A unique index','A backup key'], ans:1, exp:'A FOREIGN KEY creates a link between two tables by referencing another table\'s primary key.'},
+        {q:'Which SQL keyword filters results?', opts:['GROUP BY','ORDER BY','WHERE','HAVING'], ans:2, exp:'WHERE filters rows before grouping; HAVING filters after grouping.'},
+        {q:'What does an INDEX do?', opts:['Stores backup data','Speeds up data retrieval','Encrypts data','Joins tables'], ans:1, exp:'Indexes speed up SELECT queries by creating a fast-lookup data structure.'},
+      ]
+    },
+    startup: {
+      name:'Startup Growth & Marketing',
+      questions:[
+        {q:'What is Product-Market Fit?', opts:['Having a logo','When a product satisfies strong market demand','Getting funding','Launching an app'], ans:1, exp:'PMF = when your product genuinely solves a problem for a large enough market.'},
+        {q:'What does SEO stand for?', opts:['Search Engine Optimization','Social Engagement Output','Sales Execution Order','System Engine Operation'], ans:0, exp:'SEO = Search Engine Optimization — improving a site\'s visibility in search results.'},
+        {q:'What is a growth loop?', opts:['A bug in your code','A self-reinforcing cycle where users bring more users','A marketing email sequence','A product roadmap'], ans:1, exp:'A growth loop is a system where each new user generates more new users automatically.'},
+        {q:'What is CAC?', opts:['Customer Acquisition Cost','Content And Clicks','Channel Analytics Chart','Conversion Action Count'], ans:0, exp:'CAC = Customer Acquisition Cost — how much you spend to acquire one customer.'},
+        {q:'What is LTV?', opts:['Launch Timeline Vision','Lifetime Value of a customer','Lead Tracking Variable','Landing Traffic Volume'], ans:1, exp:'LTV = Lifetime Value — total revenue a customer is expected to generate over time.'},
+        {q:'What is A/B testing?', opts:['Testing two products','Comparing two versions of something to see which performs better','A database test','A type of customer interview'], ans:1, exp:'A/B testing shows two variants to users to identify which performs better.'},
+        {q:'What is a conversion rate?', opts:['Currency exchange rate','% of visitors who complete a desired action','Number of page views','Email open rate'], ans:1, exp:'Conversion rate = (conversions / total visitors) × 100.'},
+        {q:'What does a landing page do?', opts:['Hosts videos','Converts visitors into leads or customers','Shows product documentation','Manages payments'], ans:1, exp:'A landing page is a focused page designed to convert visitors into leads or buyers.'},
+        {q:'What is churn rate?', opts:['New customer rate','% of customers who stop using your product in a period','Revenue growth rate','Email unsubscribe rate'], ans:1, exp:'Churn rate = percentage of customers who cancel or stop using your product.'},
+        {q:'What is virality in growth?', opts:['A computer virus attack','When users organically share and spread your product','Paid advertising','Email marketing'], ans:1, exp:'Virality occurs when users naturally share a product, driving organic growth.'},
+      ]
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const courseId = params.get('course') || 'webdev';
+  const quiz = QUIZZES[courseId] || QUIZZES['webdev'];
+
+  const session = getSession();
+  if(!session||!session.loggedIn){window.location.href='login.html';}
+
+  document.getElementById('quizTitle').textContent = quiz.name + ' — Final Quiz';
+
+  let currentQ=0, score=0, answered=false;
+  const questions = quiz.questions;
+
+  function showQuestion() {
+    answered=false;
+    document.getElementById('nextBtn').style.display='none';
+    document.getElementById('explanation').style.display='none';
+    const q=questions[currentQ];
+    document.getElementById('qNum').textContent='Question '+(currentQ+1)+' of '+questions.length;
+    document.getElementById('qLabel').textContent='Question '+(currentQ+1)+' of '+questions.length;
+    document.getElementById('qScore').textContent='Score: '+score;
+    document.getElementById('qBar').style.width=(((currentQ+1)/questions.length)*100)+'%';
+    document.getElementById('qText').textContent=q.q;
+    document.getElementById('optList').innerHTML=q.opts.map((o,i)=>
+      `<button class="opt-btn" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`
+    ).join('');
+  }
+
+  function selectAnswer(i) {
+    if(answered)return;
+    answered=true;
+    const q=questions[currentQ];
+    const btns=document.querySelectorAll('.opt-btn');
+    btns.forEach(b=>b.disabled=true);
+    if(i===q.ans){score++;btns[i].classList.add('correct');}
+    else{btns[i].classList.add('wrong');btns[q.ans].classList.add('show-correct');}
+    document.getElementById('explanation').textContent='💡 '+q.exp;
+    document.getElementById('explanation').style.display='block';
+    document.getElementById('qScore').textContent='Score: '+score;
+    if(currentQ<questions.length-1){
+      document.getElementById('nextBtn').textContent='Next Question →';
+    } else {
+      document.getElementById('nextBtn').textContent='See Results →';
+    }
+    document.getElementById('nextBtn').style.display='inline-block';
+  }
+
+  function nextQuestion() {
+    currentQ++;
+    if(currentQ<questions.length){showQuestion();}
+    else{showResult();}
+  }
+
+  function showResult() {
+    document.getElementById('quizSection').style.display='none';
+    const rs=document.getElementById('resultScreen');
+    rs.style.display='block';
+    const pct=Math.round((score/questions.length)*100);
+    const passed=pct>=60;
+    const ring=document.getElementById('scoreRing');
+    ring.style.borderColor=passed?'var(--green)':'#e8564a';
+    ring.style.background=passed?'rgba(62,207,142,.1)':'rgba(232,86,74,.1)';
+    document.getElementById('scoreNum').textContent=pct+'%';
+    document.getElementById('scoreNum').style.color=passed?'var(--green)':'#e8564a';
+    document.getElementById('resultTitle').textContent=passed?'🎉 Congratulations! You Passed!':'❌ Not Quite — Try Again';
+    document.getElementById('resultMsg').textContent=passed
+      ?`You scored ${score}/${questions.length} (${pct}%). Your free certificate has been issued!`
+      :`You scored ${score}/${questions.length} (${pct}%). You need 60% to pass. Review the course and try again.`;
+
+    if(passed){
+      // Save certificate
+      const prog=getProgress(session.email);
+      if(!prog.certificates)prog.certificates=[];
+      if(!prog.certificates.includes(courseId))prog.certificates.push(courseId);
+      if(!prog.quizScores)prog.quizScores={};
+      prog.quizScores[courseId]=pct;
+      saveProgress(session.email,prog);
+
+      document.getElementById('resultActions').innerHTML=`
+        <a href="certificate.html?course=${courseId}" class="btn-primary">🏆 View My Certificate</a>
+        <a href="dashboard.html" class="btn-ghost">Go to Dashboard</a>`;
+    } else {
+      document.getElementById('resultActions').innerHTML=`
+        <a href="video-player.html?course=${courseId}" class="btn-ghost">📚 Review Course</a>
+        <button class="btn-primary" onclick="location.reload()">🔄 Retake Quiz</button>`;
+    }
+  }
+
+  showQuestion();
+  </script>
+</body>
+</html>

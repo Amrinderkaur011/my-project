@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — LearnFlow</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    .tab-row{display:flex;gap:0;margin-bottom:2rem;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+    .tab-btn{flex:1;padding:.65rem;background:transparent;border:none;color:var(--muted);font-family:var(--font-body);font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s}
+    .tab-btn.active{background:var(--accent);color:#fff}
+    .form-section{display:none}.form-section.active{display:block}
+    .err{color:#e8564a;font-size:.82rem;margin-top:.4rem;display:none}
+    .ok{text-align:center;font-size:.85rem;margin-top:1rem;color:var(--green);display:none}
+    .sbar-wrap{height:4px;background:rgba(255,255,255,.08);border-radius:99px;margin-top:6px;overflow:hidden}
+    .sbar{height:100%;border-radius:99px;width:0;transition:width .3s,background .3s}
+    .slbl{font-size:.75rem;color:var(--muted);margin-top:4px}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><a href="../index.html">Learn<span>Flow</span></a></div>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="courses.html">Courses</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="video-player.html">Watch</a></li>
+      <li><a href="login.html" class="active">Login</a></li>
+    </ul>
+    <a href="login.html" class="btn-primary">Get Started</a>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Log In</button>
+        <button class="tab-btn" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="form-section active" id="loginSection">
+        <h2>Welcome back 👋</h2>
+        <p class="sub">Log in to continue learning.</p>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="lEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+          <div class="err" id="lEmailErr">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="lPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+          <div class="err" id="lPassErr">Incorrect password.</div>
+        </div>
+        <div class="form-footer">
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--muted);cursor:pointer">
+            <input type="checkbox" id="remember" style="accent-color:var(--accent)"/> Remember me
+          </label>
+          <a href="#" style="font-size:.85rem;color:var(--accent)">Forgot password?</a>
+        </div>
+        <button class="btn-primary btn-full" onclick="doLogin()">Log In</button>
+        <div class="err" id="lGenErr" style="text-align:center;margin-top:.8rem;display:none"></div>
+        <p class="ok" id="lOk">✅ Logging you in…</p>
+        <p style="margin-top:1.2rem;text-align:center;font-size:.88rem;color:var(--muted)">Don't have an account? <a href="#" style="color:var(--accent);font-weight:500" onclick="switchTab('signup');return false">Sign up free</a></p>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="form-section" id="signupSection">
+        <h2>Create account ✨</h2>
+        <p class="sub">Join 12,000+ learners on LearnFlow.</p>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="sName" placeholder="Your full name" onkeydown="if(event.key==='Enter')doSignup()"/>
+          <div class="err" id="sNameErr">Please enter your name.</div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="sEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doSignup()"/>
+          <div class="err" id="sEmailErr">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="sPass" placeholder="Min. 6 characters" oninput="checkStr(this.value)" onkeydown="if(event.key==='Enter')doSignup()"/>
+          <div class="sbar-wrap"><div class="sbar" id="sbar"></div></div>
+          <div class="slbl" id="slbl"></div>
+          <div class="err" id="sPassErr">Password must be at least 6 characters.</div>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="sPass2" placeholder="Repeat password" onkeydown="if(event.key==='Enter')doSignup()"/>
+          <div class="err" id="sPass2Err">Passwords do not match.</div>
+        </div>
+        <button class="btn-primary btn-full" onclick="doSignup()">Create Account</button>
+        <div class="err" id="sGenErr" style="text-align:center;margin-top:.8rem;display:none"></div>
+        <p class="ok" id="sOk">✅ Account created! Redirecting…</p>
+        <p style="margin-top:1.2rem;text-align:center;font-size:.88rem;color:var(--muted)">Already have an account? <a href="#" style="color:var(--accent);font-weight:500" onclick="switchTab('login');return false">Log in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(t){
+      ['login','signup'].forEach(x=>{
+        document.getElementById(x+'Section').classList.toggle('active',x===t);
+        document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===t);
+      });
+      clearErr();
+    }
+    function clearErr(){ document.querySelectorAll('.err,.ok').forEach(e=>e.style.display='none'); }
+    function showErr(id,msg){ const e=document.getElementById(id); if(msg)e.textContent=msg; e.style.display='block'; }
+
+    function checkStr(v){
+      const bar=document.getElementById('sbar'), lbl=document.getElementById('slbl');
+      if(!v){bar.style.width='0';lbl.textContent='';return;}
+      let s=0;
+      if(v.length>=6)s++; if(v.length>=10)s++; if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+      const L=[{w:'20%',c:'#e8564a',t:'Very weak'},{w:'40%',c:'#f7a94b',t:'Weak'},{w:'60%',c:'#f7c94b',t:'Fair'},{w:'80%',c:'#3ecf8e',t:'Strong'},{w:'100%',c:'#5b8dee',t:'Very strong'}];
+      const l=L[Math.min(s-1,4)]||L[0];
+      bar.style.width=l.w; bar.style.background=l.c; lbl.textContent=l.t; lbl.style.color=l.c;
+    }
+
+    function getUsers(){ try{return JSON.parse(localStorage.getItem('lf_users')||'{}')}catch{return{}} }
+    function saveUsers(u){ localStorage.setItem('lf_users',JSON.stringify(u)); }
+    function setSession(data,remember){
+      const s=JSON.stringify(data);
+      if(remember) localStorage.setItem('lf_session',s);
+      sessionStorage.setItem('lf_session',s);
+    }
+
+    function doLogin(){
+      clearErr();
+      const email=document.getElementById('lEmail').value.trim();
+      const pass=document.getElementById('lPass').value;
+      const remember=document.getElementById('remember').checked;
+      let ok=true;
+      if(!email||!/\S+@\S+\.\S+/.test(email)){showErr('lEmailErr');ok=false;}
+      if(!pass){showErr('lPassErr','Please enter your password.');ok=false;}
+      if(!ok)return;
+      const users=getUsers();
+      if(!users[email]){showErr('lGenErr','❌ No account found. Please sign up first.');return;}
+      if(users[email].password!==btoa(pass)){showErr('lPassErr','❌ Incorrect password.');return;}
+      setSession({email,name:users[email].name,loggedIn:true},remember);
+      document.getElementById('lOk').style.display='block';
+      setTimeout(()=>{ window.location.href='dashboard.html'; },1200);
+    }
+
+    function doSignup(){
+      clearErr();
+      const name=document.getElementById('sName').value.trim();
+      const email=document.getElementById('sEmail').value.trim();
+      const pass=document.getElementById('sPass').value;
+      const pass2=document.getElementById('sPass2').value;
+      let ok=true;
+      if(!name){showErr('sNameErr');ok=false;}
+      if(!email||!/\S+@\S+\.\S+/.test(email)){showErr('sEmailErr');ok=false;}
+      if(pass.length<6){showErr('sPassErr');ok=false;}
+      if(pass!==pass2){showErr('sPass2Err');ok=false;}
+      if(!ok)return;
+      const users=getUsers();
+      if(users[email]){showErr('sGenErr','❌ This email is already registered. Please log in.');return;}
+      users[email]={name,password:btoa(pass),joinedAt:new Date().toISOString()};
+      saveUsers(users);
+      setSession({email,name,loggedIn:true},false);
+      document.getElementById('sOk').style.display='block';
+      setTimeout(()=>{ window.location.href='dashboard.html'; },1400);
+    }
+
+    // Auto-redirect if already logged in
+    (function(){
+      const s=JSON.parse(localStorage.getItem('lf_session')||sessionStorage.getItem('lf_session')||'null');
+      if(s&&s.loggedIn) window.location.href='dashboard.html';
+    })();
+  </script>
+</body>
+</html>

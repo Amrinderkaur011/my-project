@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Watch — LearnFlow</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    .player-page{max-width:1100px;margin:0 auto;padding:2rem 6%}
+    .player-layout{display:grid;grid-template-columns:1fr 300px;gap:2rem}
+    @media(max-width:900px){.player-layout{grid-template-columns:1fr}}
+    .yt-wrap{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#000}
+    .yt-wrap iframe{width:100%;height:100%;border:none;display:block}
+    .video-meta{margin-top:1.2rem}
+    .video-meta h2{font-family:var(--font-head);font-size:1.3rem;font-weight:800;margin-bottom:.4rem}
+    .vmeta{display:flex;gap:1rem;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+    .chapter-panel{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:sticky;top:80px}
+    .ch-panel-hd{padding:1rem 1.2rem;font-family:var(--font-head);font-weight:700;font-size:.95rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .ch-count{font-size:.78rem;color:var(--muted);font-family:var(--font-body);font-weight:400}
+    .ch-item{display:flex;align-items:flex-start;gap:10px;padding:12px 1.2rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s}
+    .ch-item:last-child{border-bottom:none}
+    .ch-item:hover{background:rgba(255,255,255,.03)}
+    .ch-item.active{background:rgba(91,141,238,.08);border-left:3px solid var(--accent)}
+    .ch-thumb-box{width:72px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+    .ch-info{flex:1;min-width:0}
+    .ch-title-txt{font-size:.85rem;font-weight:500;color:var(--text);line-height:1.35;margin-bottom:3px}
+    .ch-item.active .ch-title-txt{color:var(--accent)}
+    .ch-dur{font-size:.75rem;color:var(--muted)}
+    .ch-done-tag{font-size:11px;color:var(--green);font-weight:600;margin-top:2px}
+    .mark-btn{margin-top:1.2rem;width:100%;padding:.6rem;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--font-body);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+    .mark-btn:hover{background:var(--accent);color:#fff}
+    .mark-btn.done{border-color:var(--green);color:var(--green)}
+    .mark-btn.done:hover{background:var(--green);color:#0c2016}
+    .progress-strip{margin-top:1.2rem;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.4rem}
+    .ps-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+    .ps-bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+    .ps-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#a78bfa);transition:width .4s}
+    .quiz-cta{margin-top:1.2rem;background:rgba(62,207,142,.08);border:1px solid rgba(62,207,142,.3);border-radius:14px;padding:1.2rem;text-align:center;display:none}
+    .quiz-cta h4{font-family:var(--font-head);color:var(--green);margin-bottom:.4rem}
+    .quiz-cta p{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><a href="../index.html">Learn<span>Flow</span></a></div>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="courses.html">Courses</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="video-player.html" class="active">Watch</a></li>
+    </ul>
+    <a href="dashboard.html" class="btn-primary">Dashboard</a>
+  </nav>
+
+  <div class="player-page">
+    <div class="player-layout">
+      <div>
+        <div class="yt-wrap">
+          <iframe id="ytFrame" src="" title="LearnFlow Video" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="video-meta">
+          <h2 id="vTitle">Loading…</h2>
+          <div class="vmeta" id="vMeta"></div>
+        </div>
+        <button class="mark-btn" id="markBtn" onclick="markWatched()">✅ Mark as Watched</button>
+
+        <div class="progress-strip">
+          <div class="ps-row">
+            <span style="font-size:.88rem;font-weight:500">Course Progress</span>
+            <span style="color:var(--accent);font-size:.85rem;font-weight:600" id="overallPct">0%</span>
+          </div>
+          <div class="ps-bar"><div class="ps-fill" id="overallFill" style="width:0%"></div></div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:.5rem" id="progressNote"></div>
+        </div>
+
+        <div class="quiz-cta" id="quizCta">
+          <h4>🎉 Course Complete!</h4>
+          <p>You've watched all chapters. Take the final quiz to earn your <strong>free certificate</strong>.</p>
+          <a id="quizLink" href="#" class="btn-primary">Take the Quiz →</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="chapter-panel">
+          <div class="ch-panel-hd">
+            Chapters
+            <span class="ch-count" id="chCount">0 / 0</span>
+          </div>
+          <div id="chList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" style="margin-top:3rem">
+    <div class="footer-brand">Learn<span>Flow</span></div>
+    <p>© 2025 LearnFlow. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+  const ALL_COURSES = {
+    webdev: {
+      title:'Full-Stack Web Dev Bootcamp',
+      chapters:[
+        {title:'Introduction to HTML & CSS',    ytId:'qz0aGYrrlhU', dur:'1h 30m', emoji:'🌐'},
+        {title:'CSS Flexbox & Grid Deep Dive',  ytId:'3elGSZSWTbM', dur:'1h 12m', emoji:'🎨'},
+        {title:'JavaScript Fundamentals',       ytId:'W6NZfCO5SIk', dur:'1h 45m', emoji:'⚡'},
+        {title:'DOM Manipulation & Events',     ytId:'5fb2aPlgoys', dur:'58m',    emoji:'🖱️'},
+        {title:'React.js Crash Course',         ytId:'w7ejDZ8SWv8', dur:'1h 28m', emoji:'⚛️'},
+        {title:'Node.js & Express Basics',      ytId:'fBNz5xF-Kx4', dur:'1h 15m', emoji:'🛠️'},
+      ]
+    },
+    python: {
+      title:'Python for Data Science & ML',
+      chapters:[
+        {title:'Python Basics & Data Types',         ytId:'rfscVS0vtbw', dur:'1h 10m', emoji:'🐍'},
+        {title:'NumPy & Pandas Essentials',          ytId:'vmEHCKlt0-k', dur:'1h 20m', emoji:'📊'},
+        {title:'Data Visualization with Matplotlib', ytId:'3Xc3CA655Y4', dur:'58m',    emoji:'📈'},
+        {title:'Machine Learning with Scikit-learn', ytId:'pqNCD_5r0IU', dur:'1h 30m', emoji:'🤖'},
+        {title:'Deep Learning & Neural Networks',    ytId:'VyWAvY2CF9c', dur:'1h 45m', emoji:'🧠'},
+        {title:'Capstone Project Walkthrough',       ytId:'i_LwzRVP7bg', dur:'50m',    emoji:'🚀'},
+      ]
+    },
+    design: {
+      title:'Product Design Masterclass',
+      chapters:[
+        {title:'Design Thinking & Research',    ytId:'a7sEoEvT8l8', dur:'45m',    emoji:'🔍'},
+        {title:'Wireframing & Prototyping',     ytId:'ID2K6e5fDMY', dur:'1h',     emoji:'📐'},
+        {title:'Figma Crash Course',            ytId:'FTFaQWZBqQ8', dur:'1h 20m', emoji:'🎨'},
+        {title:'Design Systems & Components',   ytId:'Dtd40cHQQlk', dur:'55m',    emoji:'🧩'},
+        {title:'Portfolio & Case Studies',      ytId:'v9Z0oZ0rRa0', dur:'40m',    emoji:'💼'},
+      ]
+    },
+    react: {
+      title:'React Native — iOS & Android',
+      chapters:[
+        {title:'React Native Setup & Basics',   ytId:'0-S5a0eXPoc', dur:'1h',     emoji:'📱'},
+        {title:'Navigation & Routing',          ytId:'nQVCkqvU1uE', dur:'50m',    emoji:'🗺️'},
+        {title:'State Management with Redux',   ytId:'CVpUuw9XSjY', dur:'1h 10m', emoji:'🔄'},
+        {title:'REST APIs & Fetch',             ytId:'cuEtnrL9-H0', dur:'55m',    emoji:'🌐'},
+        {title:'Publishing to App Stores',      ytId:'oBOSJFw3yd4', dur:'45m',    emoji:'🚀'},
+      ]
+    },
+    sql: {
+      title:'SQL & Database Design',
+      chapters:[
+        {title:'SQL Basics & SELECT Queries',   ytId:'HXV3zeQKqGY', dur:'1h 20m', emoji:'🗄️'},
+        {title:'Joins, Groups & Aggregations',  ytId:'9URM1_2S0ho', dur:'55m',    emoji:'🔗'},
+        {title:'Database Design & Normalization',ytId:'ztHopE5Wnpc', dur:'50m',   emoji:'📋'},
+        {title:'Advanced SQL & Indexes',        ytId:'m1KcNV-Zhmc', dur:'1h',     emoji:'⚡'},
+      ]
+    },
+    startup: {
+      title:'Startup Growth & Marketing',
+      chapters:[
+        {title:'Finding Product-Market Fit',    ytId:'_6pl5GG8RQ4', dur:'40m',    emoji:'🎯'},
+        {title:'SEO & Content Strategy',        ytId:'DvwS7cV9GmQ', dur:'55m',    emoji:'📝'},
+        {title:'Paid Ads & Growth Loops',       ytId:'O0aTzrQBFrM', dur:'50m',    emoji:'📣'},
+        {title:'Metrics, Analytics & Scale',    ytId:'7CqJlxBYj-M', dur:'45m',    emoji:'📊'},
+      ]
+    }
+  };
+
+  // Read course from URL
+  const params = new URLSearchParams(window.location.search);
+  const courseId = params.get('course') || 'webdev';
+  const course = ALL_COURSES[courseId] || ALL_COURSES['webdev'];
+
+  const session = getSession();
+  if(!session || !session.loggedIn) { window.location.href='login.html'; }
+
+  let prog = getProgress(session.email);
+  // Auto-enroll if not enrolled
+  if(!prog.enrolled) prog.enrolled = [];
+  if(!prog.enrolled.includes(courseId)) { prog.enrolled.push(courseId); }
+  if(!prog.watched) prog.watched = {};
+  if(!prog.watched[courseId]) prog.watched[courseId] = [];
+  saveProgress(session.email, prog);
+
+  let activeIdx = 0;
+
+  function playChapter(i) {
+    activeIdx = i;
+    const ch = course.chapters[i];
+    document.getElementById('ytFrame').src = 'https://www.youtube.com/embed/'+ch.ytId+'?autoplay=1&rel=0&modestbranding=1';
+    document.getElementById('vTitle').textContent = ch.title;
+    document.getElementById('vMeta').innerHTML = `<span>📚 ${course.title}</span><span>⏱ ${ch.dur}</span>`;
+    updateMarkBtn();
+    updateProgress();
+    renderChapters();
+  }
+
+  function markWatched() {
+    prog = getProgress(session.email);
+    if(!prog.watched[courseId]) prog.watched[courseId]=[];
+    if(!prog.watched[courseId].includes(activeIdx)) {
+      prog.watched[courseId].push(activeIdx);
+      saveProgress(session.email, prog);
+    }
+    updateMarkBtn();
+    updateProgress();
+    renderChapters();
+    // Auto advance to next chapter
+    const next = activeIdx+1;
+    if(next < course.chapters.length) {
+      setTimeout(()=>playChapter(next), 600);
+    }
+  }
+
+  function updateMarkBtn() {
+    prog = getProgress(session.email);
+    const watched = prog.watched[courseId]||[];
+    const btn = document.getElementById('markBtn');
+    if(watched.includes(activeIdx)) {
+      btn.textContent = '✅ Watched'; btn.classList.add('done');
+    } else {
+      btn.textContent = '✅ Mark as Watched'; btn.classList.remove('done');
+    }
+  }
+
+  function updateProgress() {
+    prog = getProgress(session.email);
+    const watched = prog.watched[courseId]||[];
+    const total = course.chapters.length;
+    const pct = Math.round((watched.length/total)*100);
+    document.getElementById('overallPct').textContent = pct+'%';
+    document.getElementById('overallFill').style.width = pct+'%';
+    document.getElementById('progressNote').textContent = watched.length+' of '+total+' chapters watched';
+    document.getElementById('chCount').textContent = watched.length+' / '+total+' watched';
+
+    const cta = document.getElementById('quizCta');
+    if(pct===100 && !(prog.certificates||[]).includes(courseId)) {
+      cta.style.display='block';
+      document.getElementById('quizLink').href='quiz.html?course='+courseId;
+    } else {
+      cta.style.display='none';
+    }
+  }
+
+  function renderChapters() {
+    prog = getProgress(session.email);
+    const watched = prog.watched[courseId]||[];
+    document.getElementById('chList').innerHTML = course.chapters.map((ch,i)=>{
+      const isDone=watched.includes(i), isActive=i===activeIdx;
+      return `<div class="ch-item ${isActive?'active':''}" onclick="playChapter(${i})">
+        <div class="ch-thumb-box" style="background:${isDone?'rgba(62,207,142,.12)':'rgba(255,255,255,.05)'}">
+          ${isDone?'✅':ch.emoji}
+        </div>
+        <div class="ch-info">
+          <div class="ch-title-txt">${i+1}. ${ch.title}</div>
+          <div class="ch-dur">${ch.dur}</div>
+          ${isDone?'<div class="ch-done-tag">✓ Watched</div>':''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Init
+  playChapter(0);
+  </script>
+</body>
+</html>
